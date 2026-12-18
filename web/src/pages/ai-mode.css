@@ -35,7 +35,7 @@
 .ai-pick:hover:not([aria-pressed=true]), .ai-prompts button:hover:not([aria-pressed=true]) { background: rgb(var(--teal-rgb) / .12); }
 .ai-logo, .ai-pick > img { width: 23px; height: 23px; flex: 0 0 23px; border-radius: 5px; display: inline-grid; place-items: center; }
 .ai-logo img, .ai-logo svg { width: 19px; height: 19px; object-fit: contain; }
-.ai-logo:has(img[src*='openai']), .ai-logo:has(img[src*='ollama']), .ai-logo:has(img[src*='openrouter']), .ai-logo:has(img[src*='lmstudio']), .ai-logo:has(img[src*='mimo']) { background: #e7eff0; }
+.ai-logo:has(img[src*='openai']), .ai-logo:has(img[src*='ollama']), .ai-logo:has(img[src*='openrouter']), .ai-logo:has(img[src*='aimlapi']), .ai-logo:has(img[src*='lmstudio']), .ai-logo:has(img[src*='mimo']) { background: #e7eff0; }
 .ai-rack { display: grid; gap: 13px 16px; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
 .ai-field { display: grid; gap: 6px; min-width: 0; font-size: 13px; font-weight: 530; }
 .ai-field small { color: var(--ai-current); margin-left: 5px; font-weight: 430; }

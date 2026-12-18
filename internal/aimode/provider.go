@@ -116,7 +116,10 @@ func Models(ctx context.Context, p Provider) ([]string, error) {
 			return nil, err
 		}
 		var list struct {
-			Data   []struct{ ID string } `json:"data"`
+			Data []struct {
+				ID   string
+				Type string
+			} `json:"data"`
 			Models []struct {
 				Name      string
 				Supported []string `json:"supportedGenerationMethods"`
@@ -129,7 +132,7 @@ func Models(ctx context.Context, p Provider) ([]string, error) {
 			return nil, err
 		}
 		for _, m := range list.Data {
-			if m.ID != "" {
+			if m.ID != "" && chatListed(p.Kind, m.Type) {
 				ids = append(ids, m.ID)
 			}
 		}
@@ -153,6 +156,14 @@ listed:
 	}
 	slices.Sort(ids)
 	return slices.Compact(ids), nil
+}
+
+// chatListed 过滤聚合服务按接口类型标注的模型列表。
+// AI/ML API 等服务用 type 写明模型所属接口，如 openai/chat-completions、
+// openai/image-generations，Chat Completions 协议只保留前者。
+// 没有 type 或 type 不是“厂商/接口”形式的服务保持原样。
+func chatListed(kind, typ string) bool {
+	return kind != "chat" || !strings.Contains(typ, "/") || typ == "openai/chat-completions"
 }
 
 func Reply(ctx context.Context, p Provider, prompt string, messages []Message) (string, error) {

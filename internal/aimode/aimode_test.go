@@ -64,6 +64,64 @@ func TestModelsContinuation(t *testing.T) {
 	}
 }
 
+func TestChatModelsKeepOnlyChatCompletionsType(t *testing.T) {
+	var auth atomic.Value
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		auth.Store(r.Header.Get("Authorization"))
+		if r.URL.Path != "/v1/models" {
+			http.NotFound(w, r)
+			return
+		}
+		fmt.Fprint(w, `{"object":"list","data":[
+			{"id":"openai/gpt-chat","type":"openai/chat-completions"},
+			{"id":"flux/image","type":"openai/image-generations"},
+			{"id":"video/model","type":"internal/video-generations/submit"},
+			{"id":"claude/messages","type":"anthropic/messages"},
+			{"id":"embed/small","type":"openai/embeddings"},
+			{"id":"deepseek/chat","type":"openai/chat-completions"}]}`)
+	}))
+	defer srv.Close()
+	ids, err := Models(t.Context(), Provider{Kind: "chat", URL: srv.URL + "/v1", Key: "test-key"})
+	if err != nil || strings.Join(ids, ",") != "deepseek/chat,openai/gpt-chat" {
+		t.Fatalf("%v %v", ids, err)
+	}
+	if auth.Load() != "Bearer test-key" {
+		t.Fatalf("Authorization = %v", auth.Load())
+	}
+}
+
+func TestChatModelsKeepUntypedLists(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		fmt.Fprint(w, `{"data":[{"id":"plain"},{"id":"typed","type":"chat"},{"id":"model","type":"model"}]}`)
+	}))
+	defer srv.Close()
+	ids, err := Models(t.Context(), Provider{Kind: "chat", URL: srv.URL})
+	if err != nil || strings.Join(ids, ",") != "model,plain,typed" {
+		t.Fatalf("%v %v", ids, err)
+	}
+}
+
+func TestProviderKeyStaysOnConfiguredHost(t *testing.T) {
+	var leaked atomic.Bool
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "" {
+			leaked.Store(true)
+		}
+		fmt.Fprint(w, `{"data":[{"id":"x","type":"openai/chat-completions"}]}`)
+	}))
+	defer other.Close()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, other.URL+"/v1/models", http.StatusFound)
+	}))
+	defer srv.Close()
+	if _, err := Models(t.Context(), Provider{Kind: "chat", URL: srv.URL + "/v1", Key: "test-key"}); err == nil {
+		t.Fatal("redirect should not be followed")
+	}
+	if leaked.Load() {
+		t.Fatal("key was sent to the redirect target")
+	}
+}
+
 func TestMiMoTTS(t *testing.T) {
 	data := []byte("ID3TestSoundData")
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

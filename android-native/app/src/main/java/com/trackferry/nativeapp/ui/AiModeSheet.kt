@@ -156,6 +156,7 @@ private val AI_MODEL_PRESETS = listOf(
     AiPreset("zhipu", "智谱", "chat", "https://open.bigmodel.cn/api/paas/v4"),
     AiPreset("minimax", "MiniMax", "chat", "https://api.minimaxi.com/v1"),
     AiPreset("openrouter", "OpenRouter", "chat", "https://openrouter.ai/api/v1"),
+    AiPreset("aimlapi", "AI/ML API", "chat", "https://api.aimlapi.com/v1"),
     AiPreset("ollama", "Ollama", "ollama", "http://127.0.0.1:11434"),
     AiPreset("lmstudio", "LM Studio", "chat", "http://127.0.0.1:1234/v1"),
     AiPreset("vllm", "vLLM", "chat", "http://127.0.0.1:8000/v1"),
@@ -411,6 +412,7 @@ private fun AiVendorLogo(id: String) {
         "zhipu" -> R.drawable.ai_zhipu
         "minimax" -> R.drawable.ai_minimax
         "openrouter" -> R.drawable.ai_openrouter
+        "aimlapi" -> R.drawable.ai_aimlapi
         "ollama" -> R.drawable.ai_ollama
         "lmstudio" -> R.drawable.ai_lmstudio
         "vllm" -> R.drawable.ai_vllm
@@ -418,7 +420,7 @@ private fun AiVendorLogo(id: String) {
         "xiaoai" -> R.drawable.src_xiaoai
         else -> null
     }
-    val needsLightPlate = id in setOf("openai", "ollama", "openrouter", "lmstudio", "mimo")
+    val needsLightPlate = id in setOf("openai", "ollama", "openrouter", "aimlapi", "lmstudio", "mimo")
     val logoShape = RoundedCornerShape(DesignTokens.Layout.trackCoverRadiusDp)
     Box(
         modifier = Modifier

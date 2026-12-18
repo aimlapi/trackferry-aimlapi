@@ -4,6 +4,10 @@
 
 ## [未发布]
 
+### 新增
+
+- AI 模式的回答模型新增 AI/ML API 预设（网页、安卓、Windows），走 Chat Completions 协议。获取模型列表时只保留标注为 `openai/chat-completions` 的模型，图片、视频、语音等其他接口的模型不再混进列表。
+
 ### 修复
 
 - 网易云音频探测与取流为 `*.music.126.net` 补充 `Referer` 请求头，避免音频 CDN 对浏览器 User-Agent 返回 403。
